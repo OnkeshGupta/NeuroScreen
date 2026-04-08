@@ -1,0 +1,34 @@
+{
+  "best_model": "SVM",
+  "accuracy": 0.9812,
+  "roc_auc": 0.9962,
+  "cv": 0.95,
+  "all_results": {
+    "Random Forest": {
+      "accuracy": 0.9563,
+      "roc_auc": 0.9917,
+      "cv": 0.9641
+    },
+    "SVM": {
+      "accuracy": 0.9812,
+      "roc_auc": 0.9962,
+      "cv": 0.95
+    },
+    "Decision Tree": {
+      "accuracy": 0.9125,
+      "roc_auc": 0.9113,
+      "cv": 0.925
+    },
+    "Neural Network": {
+      "accuracy": 0.975,
+      "roc_auc": 0.9932,
+      "cv": 0.9281
+    },
+    "Gradient Boosting": {
+      "accuracy": 0.9625,
+      "roc_auc": 0.9925,
+      "cv": 0.9609
+    }
+  },
+  "n_features": 36
+}

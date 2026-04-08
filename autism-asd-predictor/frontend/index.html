@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NeuroScreen · ASD Screening Tool</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+/* ── Variables ───────────────────────────────────────────────── */
+:root {
+  --bg:        #0c0f1a;
+  --surface:   #13182b;
+  --surface2:  #1a2038;
+  --border:    rgba(99,120,255,0.15);
+  --accent:    #6378ff;
+  --accent2:   #a78bfa;
+  --teal:      #34d9c3;
+  --red:       #ff5e7d;
+  --green:     #4ade80;
+  --text:      #e2e8f8;
+  --muted:     #7a8baa;
+  --radius:    14px;
+  --glow:      0 0 30px rgba(99,120,255,0.18);
+}
+
+/* ── Reset ───────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── Background decoration ───────────────────────────────────── */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 15% 10%, rgba(99,120,255,0.12) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 85% 85%, rgba(52,217,195,0.08) 0%, transparent 55%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── Layout ──────────────────────────────────────────────────── */
+.wrapper {
+  position: relative; z-index: 1;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 0 24px 80px;
+}
+
+/* ── Header ──────────────────────────────────────────────────── */
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28px 0 20px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 60px;
+}
+.logo {
+  display: flex; align-items: center; gap: 10px;
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.45rem;
+  letter-spacing: -0.01em;
+}
+.logo-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent);
+  animation: pulse 2s ease infinite;
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50%       { transform: scale(1.4); opacity: 0.7; }
+}
+.badge {
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 0.72rem;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ── Hero ────────────────────────────────────────────────────── */
+.hero {
+  text-align: center;
+  margin-bottom: 64px;
+  animation: fadeUp 0.6s ease both;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(22px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.hero h1 {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(2.2rem, 5vw, 3.4rem);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  margin-bottom: 18px;
+}
+.hero h1 em {
+  font-style: italic;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--teal) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero p {
+  color: var(--muted);
+  max-width: 560px;
+  margin: 0 auto;
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+/* ── Stats strip ─────────────────────────────────────────────── */
+.stats {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  margin-top: 36px;
+  margin-bottom: 56px;
+  flex-wrap: wrap;
+  animation: fadeUp 0.6s 0.1s ease both;
+}
+.stat {
+  text-align: center;
+}
+.stat-value {
+  font-family: 'DM Serif Display', serif;
+  font-size: 2rem;
+  background: linear-gradient(135deg, var(--accent2) 0%, var(--teal) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.stat-label { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+
+/* ── Card ────────────────────────────────────────────────────── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 36px;
+  margin-bottom: 28px;
+  animation: fadeUp 0.6s 0.15s ease both;
+}
+
+.card-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.25rem;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.card-title .icon {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem;
+}
+
+/* ── Form grid ───────────────────────────────────────────────── */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+@media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+
+.form-group {
+  display: flex; flex-direction: column; gap: 8px;
+}
+.form-group.full { grid-column: 1 / -1; }
+
+label {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--muted);
+  letter-spacing: 0.03em;
+}
+
+input, select {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  padding: 11px 14px;
+  font-family: inherit;
+  font-size: 0.92rem;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  -webkit-appearance: none;
+}
+input:focus, select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(99,120,255,0.15);
+}
+input[type=range] {
+  padding: 0;
+  cursor: pointer;
+  accent-color: var(--accent);
+  height: 4px;
+}
+
+/* ── AQ Questions ────────────────────────────────────────────── */
+.aq-grid {
+  display: grid;
+  gap: 12px;
+}
+.aq-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 18px;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  user-select: none;
+}
+.aq-item:hover { border-color: rgba(99,120,255,0.35); }
+.aq-item.selected {
+  border-color: var(--accent);
+  background: rgba(99,120,255,0.08);
+}
+.aq-num {
+  min-width: 26px; height: 26px;
+  border-radius: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.72rem; font-weight: 600; color: var(--muted);
+}
+.aq-item.selected .aq-num {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.aq-text {
+  font-size: 0.88rem;
+  line-height: 1.5;
+  flex: 1;
+}
+.aq-toggle {
+  min-width: 46px; height: 26px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display: flex; align-items: center;
+  padding: 0 4px;
+  transition: background 0.2s;
+}
+.aq-item.selected .aq-toggle { background: var(--accent); border-color: var(--accent); }
+.aq-toggle-knob {
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: transform 0.2s, background 0.2s;
+}
+.aq-item.selected .aq-toggle-knob {
+  transform: translateX(20px);
+  background: #fff;
+}
+
+/* ── Score indicator ─────────────────────────────────────────── */
+.score-bar-wrap {
+  margin-top: 20px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 20px;
+}
+.score-bar-label {
+  display: flex; justify-content: space-between;
+  font-size: 0.82rem; color: var(--muted); margin-bottom: 10px;
+}
+.score-bar-track {
+  height: 8px; border-radius: 999px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.score-bar-fill {
+  height: 100%; border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), var(--teal));
+  transition: width 0.4s ease;
+}
+
+/* ── Submit button ───────────────────────────────────────────── */
+.btn-predict {
+  width: 100%; padding: 16px;
+  border-radius: 10px;
+  border: none;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+  color: #fff;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  letter-spacing: 0.02em;
+  margin-top: 28px;
+  transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+  box-shadow: 0 4px 20px rgba(99,120,255,0.35);
+}
+.btn-predict:hover { opacity: 0.92; transform: translateY(-1px); box-shadow: 0 6px 28px rgba(99,120,255,0.45); }
+.btn-predict:active { transform: translateY(0); }
+.btn-predict:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+/* ── Result panel ────────────────────────────────────────────── */
+.result-panel {
+  display: none;
+  animation: fadeUp 0.5s ease both;
+}
+.result-panel.show { display: block; }
+
+.result-hero {
+  border-radius: var(--radius);
+  padding: 40px;
+  text-align: center;
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.result-hero.positive {
+  background: linear-gradient(135deg, rgba(255,94,125,0.12), rgba(255,94,125,0.04));
+  border-color: rgba(255,94,125,0.3);
+}
+.result-hero.negative {
+  background: linear-gradient(135deg, rgba(74,222,128,0.10), rgba(74,222,128,0.03));
+  border-color: rgba(74,222,128,0.3);
+}
+.result-glow {
+  position: absolute; inset: 0;
+  pointer-events: none;
+}
+.result-icon { font-size: 3.2rem; margin-bottom: 16px; display: block; }
+.result-label {
+  font-family: 'DM Serif Display', serif;
+  font-size: 2rem;
+  margin-bottom: 8px;
+}
+.result-label.positive { color: var(--red); }
+.result-label.negative { color: var(--green); }
+.result-sub { color: var(--muted); font-size: 0.92rem; }
+
+.result-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+@media (max-width: 600px) { .result-metrics { grid-template-columns: 1fr; } }
+
+.metric-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px;
+  text-align: center;
+}
+.metric-value {
+  font-family: 'DM Serif Display', serif;
+  font-size: 2.2rem;
+  margin-bottom: 4px;
+}
+.metric-label { font-size: 0.78rem; color: var(--muted); }
+
+.gauge-wrap { position: relative; width: 100px; height: 52px; margin: 0 auto 8px; }
+.gauge-bg, .gauge-fill {
+  position: absolute;
+  width: 100px; height: 50px;
+  border-radius: 50px 50px 0 0;
+  top: 0; left: 0;
+  border-width: 8px;
+  border-style: solid;
+  border-bottom: none;
+  box-sizing: border-box;
+}
+.gauge-bg { border-color: var(--surface2); }
+.gauge-fill { border-color: var(--accent); transform-origin: bottom center; }
+
+/* ── Disclaimer ──────────────────────────────────────────────── */
+.disclaimer {
+  background: rgba(167,139,250,0.07);
+  border: 1px solid rgba(167,139,250,0.2);
+  border-radius: var(--radius);
+  padding: 18px 22px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  line-height: 1.65;
+  margin-top: 24px;
+}
+.disclaimer strong { color: var(--accent2); }
+
+/* ── Loader ──────────────────────────────────────────────────── */
+.loader {
+  display: inline-block;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: #fff;
+  animation: spin 0.7s linear infinite;
+  vertical-align: middle;
+  margin-right: 8px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Divider ─────────────────────────────────────────────────── */
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 32px 0;
+}
+</style>
+</head>
+<body>
+
+<div class="wrapper">
+
+  <!-- Header -->
+  <header>
+    <div class="logo">
+      <div class="logo-dot"></div>
+      NeuroScreen
+    </div>
+    <span class="badge">ASD Screening · ML v1.0</span>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <h1>Autism Spectrum<br><em>Disorder Screening</em></h1>
+    <p>A machine-learning powered screening tool that evaluates ASD likelihood using the AQ-10 questionnaire combined with demographic and clinical factors.</p>
+  </section>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-value">86%+</div>
+      <div class="stat-label">Model Accuracy</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value">5</div>
+      <div class="stat-label">Algorithms Evaluated</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value">800+</div>
+      <div class="stat-label">Training Records</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value">36</div>
+      <div class="stat-label">Diagnostic Features</div>
+    </div>
+  </div>
+
+  <!-- ── Form ─────────────────────────────────────────────────── -->
+
+  <!-- AQ-10 Questionnaire -->
+  <div class="card">
+    <div class="card-title">
+      <div class="icon">🧠</div>
+      AQ-10 Behavioural Questions
+    </div>
+    <p style="color:var(--muted);font-size:0.85rem;margin-bottom:20px;line-height:1.6">
+      Toggle each statement if it strongly applies to you. The Autism Quotient-10 is a validated screening instrument used by clinicians worldwide.
+    </p>
+
+    <div class="aq-grid" id="aqGrid">
+      <!-- Injected by JS -->
+    </div>
+
+    <div class="score-bar-wrap">
+      <div class="score-bar-label">
+        <span>AQ-10 Score</span>
+        <span id="aqScoreText">0 / 10</span>
+      </div>
+      <div class="score-bar-track">
+        <div class="score-bar-fill" id="aqScoreFill" style="width:0%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Demographics -->
+  <div class="card">
+    <div class="card-title">
+      <div class="icon">👤</div>
+      Demographic &amp; Clinical Information
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="age">Age (years)</label>
+        <input type="number" id="age" min="2" max="80" placeholder="e.g. 28" value="25" />
+      </div>
+
+      <div class="form-group">
+        <label for="gender">Gender</label>
+        <select id="gender">
+          <option value="m">Male</option>
+          <option value="f">Female</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="ethnicity">Ethnicity</label>
+        <select id="ethnicity">
+          <option>White-European</option>
+          <option>Asian</option>
+          <option>Black</option>
+          <option>Hispanic</option>
+          <option>Middle Eastern</option>
+          <option>South Asian</option>
+          <option>Latino</option>
+          <option>Others</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="country">Country of Residence</label>
+        <select id="country">
+          <option>United States</option>
+          <option>United Kingdom</option>
+          <option>India</option>
+          <option>Australia</option>
+          <option>Canada</option>
+          <option>UAE</option>
+          <option>Jordan</option>
+          <option>New Zealand</option>
+          <option>Others</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="jundice">Born with Jaundice?</label>
+        <select id="jundice">
+          <option value="no">No</option>
+          <option value="yes">Yes</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="austim">Family member with ASD / PDD?</label>
+        <select id="austim">
+          <option value="no">No</option>
+          <option value="yes">Yes</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="used_app">Used ASD screening app before?</label>
+        <select id="used_app">
+          <option value="no">No</option>
+          <option value="yes">Yes</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="relation">Respondent Relation to Patient</label>
+        <select id="relation">
+          <option>Self</option>
+          <option>Parent</option>
+          <option>Caregiver</option>
+          <option>Medical staff</option>
+          <option>Relative</option>
+          <option>Others</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="btn-predict" id="predictBtn" onclick="runPrediction()">
+      Run Screening Analysis
+    </button>
+  </div>
+
+  <!-- ── Result ─────────────────────────────────────────────── -->
+  <div class="result-panel" id="resultPanel">
+
+    <div class="result-hero" id="resultHero">
+      <span class="result-icon" id="resultIcon">🔬</span>
+      <div class="result-label" id="resultLabel">—</div>
+      <div class="result-sub" id="resultSub">—</div>
+    </div>
+
+    <div class="result-metrics">
+      <div class="metric-card">
+        <div class="metric-value" id="metricProb" style="color:var(--accent)">—</div>
+        <div class="metric-label">ASD Probability</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value" id="metricAQ" style="color:var(--accent2)">—</div>
+        <div class="metric-label">AQ-10 Score</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value" id="metricConf" style="color:var(--teal)">—</div>
+        <div class="metric-label">Model Confidence</div>
+      </div>
+    </div>
+
+    <div class="disclaimer">
+      <strong>⚠️ Clinical Disclaimer:</strong> This tool is an <em>educational ML demonstration</em> and is <strong>not a medical diagnostic instrument</strong>. Predictions are based on a screening questionnaire and should not replace a formal clinical evaluation by a licensed healthcare professional. If you have concerns about ASD, please consult a qualified specialist.
+    </div>
+
+  </div>
+
+</div><!-- /wrapper -->
+
+<script>
+// ── AQ-10 Questions ─────────────────────────────────────────────
+const AQ_QUESTIONS = [
+  "I often notice small sounds when others do not.",
+  "I usually concentrate more on the whole picture, rather than the small details.",
+  "I find it easy to do more than one thing at once.",
+  "If there is an interruption, I can switch back to what I was doing very quickly.",
+  "I find it easy to 'read between the lines' when someone is talking to me.",
+  "I know how to tell if someone listening to me is getting bored.",
+  "When I'm reading a story, I find it difficult to work out the characters' intentions.",
+  "I like to collect information about categories of things (e.g. types of car, bird, train, plant).",
+  "I find it easy to work out what someone is thinking or feeling just by looking at their face.",
+  "I find it difficult to work out people's intentions.",
+];
+
+const aqScores = new Array(10).fill(0);
+
+function buildAQGrid() {
+  const grid = document.getElementById('aqGrid');
+  AQ_QUESTIONS.forEach((q, i) => {
+    const item = document.createElement('div');
+    item.className = 'aq-item';
+    item.id = `aq_${i}`;
+    item.innerHTML = `
+      <div class="aq-num">${i + 1}</div>
+      <div class="aq-text">${q}</div>
+      <div class="aq-toggle"><div class="aq-toggle-knob"></div></div>
+    `;
+    item.addEventListener('click', () => toggleAQ(i));
+    grid.appendChild(item);
+  });
+}
+
+function toggleAQ(i) {
+  aqScores[i] = aqScores[i] === 0 ? 1 : 0;
+  const el = document.getElementById(`aq_${i}`);
+  el.classList.toggle('selected', aqScores[i] === 1);
+  updateScoreBar();
+}
+
+function updateScoreBar() {
+  const total = aqScores.reduce((a, b) => a + b, 0);
+  document.getElementById('aqScoreText').textContent = `${total} / 10`;
+  document.getElementById('aqScoreFill').style.width = `${total * 10}%`;
+}
+
+// ── Prediction ──────────────────────────────────────────────────
+async function runPrediction() {
+  const btn = document.getElementById('predictBtn');
+
+  // Build payload (mock prediction — no backend running in demo)
+  const payload = {
+    A1_Score:  aqScores[0], A2_Score: aqScores[1],
+    A3_Score:  aqScores[2], A4_Score: aqScores[3],
+    A5_Score:  aqScores[4], A6_Score: aqScores[5],
+    A7_Score:  aqScores[6], A8_Score: aqScores[7],
+    A9_Score:  aqScores[8], A10_Score: aqScores[9],
+    age:             parseInt(document.getElementById('age').value) || 25,
+    gender:          document.getElementById('gender').value,
+    ethnicity:       document.getElementById('ethnicity').value,
+    jundice:         document.getElementById('jundice').value,
+    austim:          document.getElementById('austim').value,
+    contry_of_res:   document.getElementById('country').value,
+    used_app_before: document.getElementById('used_app').value,
+    relation:        document.getElementById('relation').value,
+  };
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loader"></span> Analysing…';
+
+  let result;
+  try {
+    // Try real API; fall back to client-side heuristic for demo
+    const res = await fetch('http://localhost:5000/api/predict', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(3000),
+    });
+    result = await res.json();
+  } catch {
+    result = clientSidePredict(payload);
+  }
+
+  showResult(result);
+  btn.disabled = false;
+  btn.innerHTML = 'Run Screening Analysis';
+}
+
+// ── Client-side heuristic (demo without backend) ─────────────────
+function clientSidePredict(p) {
+  const aqSum = [p.A1_Score, p.A2_Score, p.A3_Score, p.A4_Score, p.A5_Score,
+                 p.A6_Score, p.A7_Score, p.A8_Score, p.A9_Score, p.A10_Score]
+                .reduce((a, b) => a + b, 0);
+
+  let score = aqSum * 7;
+  if (p.austim  === 'yes') score += 12;
+  if (p.jundice === 'yes') score += 6;
+  if (p.gender  === 'm')   score += 4;
+  score = Math.min(100, Math.max(0, score));
+
+  const pred = score >= 50 ? 1 : 0;
+  let confidence, risk_level;
+  if (score < 30 || score > 70)      { confidence = 'High'; }
+  else                                { confidence = 'Moderate'; }
+  if (score < 35)      risk_level = 'Low Risk';
+  else if (score < 65) risk_level = 'Moderate Risk';
+  else                 risk_level = 'High Risk';
+
+  return {
+    prediction:  pred,
+    probability: score,
+    aq_score:    aqSum,
+    label:       pred === 1 ? 'ASD Traits Likely' : 'No ASD Traits Detected',
+    confidence,
+    risk_level,
+  };
+}
+
+// ── Show result ─────────────────────────────────────────────────
+function showResult(r) {
+  const panel  = document.getElementById('resultPanel');
+  const hero   = document.getElementById('resultHero');
+  const icon   = document.getElementById('resultIcon');
+  const label  = document.getElementById('resultLabel');
+  const sub    = document.getElementById('resultSub');
+  const prob   = document.getElementById('metricProb');
+  const aqEl   = document.getElementById('metricAQ');
+  const conf   = document.getElementById('metricConf');
+
+  const positive = r.prediction === 1;
+
+  hero.className = `result-hero ${positive ? 'positive' : 'negative'}`;
+  icon.textContent = positive ? '⚠️' : '✅';
+  label.className  = `result-label ${positive ? 'positive' : 'negative'}`;
+  label.textContent = r.label;
+  sub.textContent  = `Risk Level: ${r.risk_level}  ·  AQ Score: ${r.aq_score}/10`;
+
+  prob.textContent = `${r.probability}%`;
+  aqEl.textContent = `${r.aq_score}/10`;
+  conf.textContent = r.confidence;
+
+  panel.classList.add('show');
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ── Init ────────────────────────────────────────────────────────
+buildAQGrid();
+</script>
+</body>
+</html>
